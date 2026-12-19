@@ -1,0 +1,8 @@
+node_modules/
+.env
+dist/
+build/
+backend/uploads/products/*
+!backend/uploads/products/.gitkeep
+*.log
+.DS_Store

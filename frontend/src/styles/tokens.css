@@ -1,0 +1,48 @@
+:root {
+  /* Palette — Warm Ivory, Deep Maroon, Antique Gold, Charcoal */
+  --bg-ivory: #faf6f0;
+  --bg-cream: #f2eadf;
+  --bg-surface: #fffdf9;
+  --bg-linen: #eae0d2;
+
+  --maroon-900: #4c1120;
+  --maroon-800: #6b1d2f;
+  --maroon-700: #802439;
+  --maroon-100: #f6e8eb;
+
+  --gold-700: #8e6b29;
+  --gold-600: #b08840;
+  --gold-400: #cfa968;
+  --gold-100: #f7f0e2;
+
+  --ink-900: #221d1a;
+  --ink-700: #433b35;
+  --ink-500: #6f645c;
+  --ink-400: #91867d;
+
+  --border-subtle: #e5dbcc;
+  --border-strong: #cfc1ac;
+
+  --success-bg: #e7f3ec;
+  --success-text: #1c5c39;
+  --warning-bg: #fcf3de;
+  --warning-text: #855712;
+  --danger-bg: #fbeaea;
+  --danger-text: #992424;
+  --info-bg: #e9eff7;
+  --info-text: #224a7a;
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 1320px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --shadow-subtle: 0 2px 10px rgba(34, 29, 26, 0.05);
+  --shadow-card: 0 6px 22px rgba(34, 29, 26, 0.07);
+  --transition: 200ms ease;
+}

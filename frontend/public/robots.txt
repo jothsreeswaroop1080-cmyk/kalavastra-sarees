@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /uploader
+Disallow: /account
+Disallow: /checkout
+
+Sitemap: /api/storefront/seo/sitemap.xml
