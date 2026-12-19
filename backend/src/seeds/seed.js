@@ -15,8 +15,13 @@ import { Notification } from '../models/Notification.js';
 import { Banner, StoreSettings, ContactInquiry } from '../models/StoreMeta.js';
 import { hashPassword } from '../utils/helpers.js';
 
-async function seed() {
-  await connectDatabase();
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+export async function seedDatabase({ alreadyConnected = false } = {}) {
+  if (!alreadyConnected) {
+    await connectDatabase();
+  }
   console.log('Connected to MongoDB. Resetting collections for clean demo seed...');
 
   await Promise.all([
@@ -1175,10 +1180,18 @@ async function seed() {
   console.log('  Admin:    admin@kalavastra.in / Admin@123');
   console.log('  Uploader: uploader@kalavastra.in / Uploader@123');
   console.log('  Customer: ananya@example.com / Customer@123');
-  await mongoose.disconnect();
+  if (!alreadyConnected) {
+    await mongoose.disconnect();
+  }
 }
 
-seed().catch((err) => {
-  console.error('Seed error:', err);
-  process.exit(1);
-});
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  seedDatabase({ alreadyConnected: false }).catch((err) => {
+    console.error('Seed error:', err);
+    process.exit(1);
+  });
+}

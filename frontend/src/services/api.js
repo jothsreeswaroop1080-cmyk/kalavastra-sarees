@@ -28,9 +28,19 @@ api.interceptors.response.use(
   }
 );
 
+const BACKEND_ORIGIN = API_BASE.startsWith('http')
+  ? API_BASE.replace(/\/api\/?$/, '')
+  : '';
+
 export function getMediaUrl(url) {
   if (!url) return '/images/sarees/banarasi-crimson.jpg';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  if (url.startsWith('/uploads/') && BACKEND_ORIGIN) {
+    return `${BACKEND_ORIGIN}${url}`;
+  }
+  if (url.startsWith('/')) {
     return url;
   }
   return `/${url}`;
