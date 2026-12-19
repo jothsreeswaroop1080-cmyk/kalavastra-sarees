@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { StoreProvider } from './context/StoreContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -56,9 +57,18 @@ import {
   AdminSettingsPage,
 } from './pages/admin/AdminOpsAndReportsPage.jsx';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ToastProvider>
         <StoreProvider>
           <AuthProvider>

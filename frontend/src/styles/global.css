@@ -747,7 +747,7 @@ h4,
 .site-footer {
   background-color: #1e1816;
   color: #dcd3c8;
-  padding: 60px 0 28px;
+  padding: 60px 0 72px;
   margin-top: 64px;
 }
 
@@ -956,8 +956,8 @@ h4,
 /* Toast Notifications */
 .toast-stack {
   position: fixed;
-  top: 88px;
-  right: 20px;
+  bottom: 22px;
+  left: 22px;
   z-index: 80;
   display: flex;
   flex-direction: column;
