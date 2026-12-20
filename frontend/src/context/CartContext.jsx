@@ -30,7 +30,9 @@ function readGuestCart() {
 }
 
 export function CartProvider({ children }) {
-  const { user, isAuthenticated } = useAuth();
+  const { sessions } = useAuth();
+  const customerUser = sessions?.customer || null;
+  const isCustomerSignedIn = Boolean(customerUser);
   const { showToast } = useToast();
   const [cart, setCart] = useState(EMPTY_CART);
   const [wishlist, setWishlist] = useState([]);
@@ -57,7 +59,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const refreshAll = useCallback(async () => {
-    if (isAuthenticated && user?.role === 'customer') {
+    if (isCustomerSignedIn) {
       setCartLoading(true);
       try {
         const guest = readGuestCart();
@@ -76,11 +78,11 @@ export function CartProvider({ children }) {
       } finally {
         setCartLoading(false);
       }
-    } else if (!isAuthenticated) {
+    } else {
       setWishlist([]);
       await refreshGuestCart(readGuestCart());
     }
-  }, [isAuthenticated, user?.role, refreshGuestCart]);
+  }, [isCustomerSignedIn, refreshGuestCart]);
 
   useEffect(() => {
     refreshAll();
@@ -88,7 +90,7 @@ export function CartProvider({ children }) {
 
   const addItem = async (productId, quantity = 1) => {
     try {
-      if (isAuthenticated && user?.role === 'customer') {
+      if (isCustomerSignedIn) {
         const { data } = await api.post('/customer/cart/items', { productId, quantity });
         setCart(data.cart);
         showToast('Saree added to your shopping bag.', 'success');
@@ -108,7 +110,7 @@ export function CartProvider({ children }) {
 
   const updateItemQuantity = async (productId, quantity) => {
     try {
-      if (isAuthenticated && user?.role === 'customer') {
+      if (isCustomerSignedIn) {
         const { data } = await api.put(`/customer/cart/items/${productId}`, { quantity });
         setCart(data.cart);
       } else {
@@ -127,7 +129,7 @@ export function CartProvider({ children }) {
 
   const removeItem = async (productId) => {
     try {
-      if (isAuthenticated && user?.role === 'customer') {
+      if (isCustomerSignedIn) {
         const { data } = await api.delete(`/customer/cart/items/${productId}`);
         setCart(data.cart);
       } else {
@@ -142,7 +144,7 @@ export function CartProvider({ children }) {
   };
 
   const applyCoupon = async (code) => {
-    if (isAuthenticated && user?.role === 'customer') {
+    if (isCustomerSignedIn) {
       const { data } = await api.post('/customer/cart/coupon', { code });
       setCart(data.cart);
       showToast(data.message, 'success');
@@ -159,7 +161,7 @@ export function CartProvider({ children }) {
   };
 
   const toggleWishlist = async (productId) => {
-    if (!isAuthenticated) {
+    if (!isCustomerSignedIn) {
       showToast('Please sign in to save sarees to your wishlist.', 'error');
       return false;
     }

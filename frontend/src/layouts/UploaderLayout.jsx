@@ -83,7 +83,7 @@ export function UploaderLayout() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {
-                logout();
+                logout('uploader');
                 showToast('Signed out of Uploader portal.');
                 navigate('/uploader/login');
               }}

@@ -20,7 +20,7 @@ import { api } from '../services/api.js';
 import { buildWhatsAppLink } from '../utils/format.js';
 
 export function CustomerLayout() {
-  const { user, logout } = useAuth();
+  const { user, sessions, logout } = useAuth();
   const { cart, wishlist } = useCart();
   const { settings, categories } = useStore();
   const { showToast } = useToast();
@@ -111,32 +111,31 @@ export function CustomerLayout() {
               {cart.itemCount > 0 && <span className="badge-count">{cart.itemCount}</span>}
             </Link>
 
+            {sessions?.admin && (
+              <Link to="/admin" className="btn btn-outline btn-sm" title="Switch to active Admin Dashboard">
+                <ShieldCheck size={14} /> Admin
+              </Link>
+            )}
+            {sessions?.uploader && (
+              <Link to="/uploader" className="btn btn-outline btn-sm" title="Switch to active Uploader Portal">
+                <UploadCloud size={14} /> Uploader
+              </Link>
+            )}
+
             {user ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {user.role === 'admin' && (
-                  <Link to="/admin" className="btn btn-outline btn-sm" title="Admin Dashboard">
-                    <ShieldCheck size={14} /> Admin
-                  </Link>
-                )}
-                {user.role === 'uploader' && (
-                  <Link to="/uploader" className="btn btn-outline btn-sm" title="Uploader Portal">
-                    <UploadCloud size={14} /> Uploader
-                  </Link>
-                )}
-                {user.role === 'customer' && (
-                  <Link to="/account" className="icon-btn" title="My Account">
-                    <User size={19} />
-                  </Link>
-                )}
+                <Link to="/account" className="icon-btn" title={`My Account (${user.name})`}>
+                  <User size={19} />
+                </Link>
                 <button
                   type="button"
                   className="icon-btn"
                   onClick={() => {
-                    logout();
-                    showToast('Signed out successfully.');
+                    logout('customer');
+                    showToast('Signed out of customer account.');
                     navigate('/');
                   }}
-                  title="Sign out"
+                  title="Sign out of customer account"
                   aria-label="Sign out"
                 >
                   <LogOut size={17} />

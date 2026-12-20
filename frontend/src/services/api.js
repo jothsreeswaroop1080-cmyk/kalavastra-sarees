@@ -2,6 +2,44 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+export const TOKEN_KEYS = {
+  customer: 'kv_token_customer',
+  admin: 'kv_token_admin',
+  uploader: 'kv_token_uploader',
+};
+
+export function getPortalFromPath(pathname = '') {
+  if (pathname.startsWith('/admin')) return 'admin';
+  if (pathname.startsWith('/uploader')) return 'uploader';
+  return 'customer';
+}
+
+export function getStoredToken(portal) {
+  const key = TOKEN_KEYS[portal] || TOKEN_KEYS.customer;
+  return localStorage.getItem(key);
+}
+
+export function setStoredToken(portal, token) {
+  const key = TOKEN_KEYS[portal] || TOKEN_KEYS.customer;
+  if (token) localStorage.setItem(key, token);
+  else localStorage.removeItem(key);
+}
+
+export function clearStoredToken(portal) {
+  const key = TOKEN_KEYS[portal] || TOKEN_KEYS.customer;
+  localStorage.removeItem(key);
+}
+
+function resolvePortalForRequest(url = '') {
+  if (url.startsWith('/admin')) return 'admin';
+  if (url.startsWith('/uploader')) return 'uploader';
+  if (url.startsWith('/customer')) return 'customer';
+  if (typeof window !== 'undefined') {
+    return getPortalFromPath(window.location.pathname);
+  }
+  return 'customer';
+}
+
 export const api = axios.create({
   baseURL: API_BASE,
   headers: {
@@ -10,9 +48,13 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('kv_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  // Respect explicit Authorization header when provided (e.g. hydrating a specific role session)
+  if (!config.headers.Authorization) {
+    const portal = config.portal || resolvePortalForRequest(config.url || '');
+    const token = getStoredToken(portal);
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });

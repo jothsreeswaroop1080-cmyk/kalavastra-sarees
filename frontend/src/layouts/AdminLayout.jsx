@@ -109,7 +109,7 @@ export function AdminLayout() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {
-                logout();
+                logout('admin');
                 showToast('Signed out of Admin portal.');
                 navigate('/admin/login');
               }}
