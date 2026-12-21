@@ -452,8 +452,14 @@ export function UploaderProductFormPage() {
             <input required className="form-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., Kashi Crimson Katan Banarasi Silk Saree" />
           </div>
           <div className="form-group">
-            <label className="form-label">SKU Code *</label>
-            <input required className="form-input" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value.toUpperCase() })} placeholder="KV-BAN-205" />
+            <label className="form-label">SKU Code (Auto-Assigned)</label>
+            <input
+              readOnly
+              className="form-input"
+              style={{ backgroundColor: '#f3f0eb', color: 'var(--ink-500)', cursor: 'not-allowed' }}
+              value={form.sku}
+              placeholder="Auto-generated uniquely on save"
+            />
           </div>
         </div>
 

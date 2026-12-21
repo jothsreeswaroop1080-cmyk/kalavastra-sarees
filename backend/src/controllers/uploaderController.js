@@ -5,6 +5,7 @@ import { User } from '../models/User.js';
 import { createSlug } from '../utils/helpers.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
 import { logActivity, createNotification } from '../services/activityService.js';
+import { resolveProductSku } from '../services/skuService.js';
 
 async function uniqueProductSlug(name, excludeId = null) {
   const base = createSlug(name) || `saree-${Date.now()}`;
@@ -122,6 +123,7 @@ export const createUploaderProduct = asyncHandler(async (req, res) => {
   }
 
   const slug = await uniqueProductSlug(name);
+  const assignedSku = await resolveProductSku(sku, category);
 
   const normalizedImages =
     Array.isArray(images) && images.length > 0
@@ -135,7 +137,7 @@ export const createUploaderProduct = asyncHandler(async (req, res) => {
   const product = await Product.create({
     name: name.trim(),
     slug,
-    sku: String(sku).toUpperCase().trim(),
+    sku: assignedSku,
     description: description.trim(),
     shortDescription: (shortDescription || '').trim(),
     images: normalizedImages,
@@ -197,8 +199,8 @@ export const createUploaderProduct = asyncHandler(async (req, res) => {
     success: true,
     message:
       approvalStatus === 'pending_approval'
-        ? 'Product submitted for Admin approval.'
-        : 'Product saved as draft.',
+        ? `Product submitted for Admin approval (SKU: ${product.sku}).`
+        : `Product saved as draft (SKU: ${product.sku}).`,
     product,
   });
 });
@@ -223,7 +225,6 @@ export const updateUploaderProduct = asyncHandler(async (req, res) => {
 
   const editableFields = [
     'name',
-    'sku',
     'description',
     'shortDescription',
     'category',
@@ -244,9 +245,16 @@ export const updateUploaderProduct = asyncHandler(async (req, res) => {
       product[field] =
         field === 'originalPrice' || field === 'sellingPrice'
           ? Number(req.body[field])
-          : field === 'sku'
-          ? String(req.body[field]).toUpperCase().trim()
           : req.body[field];
+    }
+  }
+
+  if (req.body.sku !== undefined) {
+    const trimmedSku = String(req.body.sku || '').trim();
+    if (!trimmedSku) {
+      product.sku = product.sku || (await resolveProductSku('', product.category, product._id));
+    } else if (trimmedSku.toUpperCase() !== product.sku) {
+      product.sku = await resolveProductSku(trimmedSku, product.category, product._id);
     }
   }
 

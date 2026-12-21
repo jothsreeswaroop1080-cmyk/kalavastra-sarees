@@ -245,8 +245,8 @@ export function AdminProductsPage() {
         await api.put(`/admin/products/${editingId}`, form);
         showToast('Product updated.', 'success');
       } else {
-        await api.post('/admin/products', form);
-        showToast('Product created.', 'success');
+        const { data } = await api.post('/admin/products', form);
+        showToast(data.message || 'Product created.', 'success');
       }
       setShowForm(false);
       setEditingId(null);
@@ -306,8 +306,14 @@ export function AdminProductsPage() {
               <input required className="form-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label className="form-label">SKU *</label>
-              <input required className="form-input" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value.toUpperCase() })} />
+              <label className="form-label">SKU (Auto-Assigned)</label>
+              <input
+                readOnly
+                className="form-input"
+                style={{ backgroundColor: '#f3f0eb', color: 'var(--ink-500)', cursor: 'not-allowed' }}
+                value={form.sku}
+                placeholder="Auto-generated uniquely on save"
+              />
             </div>
             <div className="form-group">
               <label className="form-label">Category *</label>

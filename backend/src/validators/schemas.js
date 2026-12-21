@@ -16,7 +16,7 @@ export const loginValidator = [
 
 export const productSubmissionValidator = [
   body('name').trim().isLength({ min: 3, max: 180 }).withMessage('Product name must be 3–180 characters.'),
-  body('sku').trim().isLength({ min: 2, max: 40 }).withMessage('A valid SKU is required.'),
+  body('sku').optional({ values: 'falsy' }).trim().isLength({ min: 2, max: 40 }).withMessage('SKU must be 2–40 characters when provided.'),
   body('description').trim().isLength({ min: 15 }).withMessage('Please enter a detailed saree description (at least 15 characters).'),
   body('category').notEmpty().withMessage('Please select a saree category.'),
   body('originalPrice').isFloat({ min: 100 }).withMessage('Original price must be at least ₹100.'),

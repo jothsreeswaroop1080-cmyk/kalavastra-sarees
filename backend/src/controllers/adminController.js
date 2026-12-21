@@ -12,6 +12,7 @@ import { AppError, asyncHandler } from '../utils/errors.js';
 import { logActivity, createNotification } from '../services/activityService.js';
 import { restockOrderItems } from '../services/inventoryService.js';
 import { getStoreSettingsDoc } from '../services/pricingService.js';
+import { resolveProductSku } from '../services/skuService.js';
 
 function resolveDateCutoff(range) {
   const now = new Date();
@@ -175,6 +176,7 @@ export const adminCreateProduct = asyncHandler(async (req, res) => {
   const baseSlug = createSlug(body.name) || `saree-${Date.now()}`;
   const existsSlug = await Product.findOne({ slug: baseSlug });
   const slug = existsSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+  const sku = await resolveProductSku(body.sku, body.category);
 
   const images =
     Array.isArray(body.images) && body.images.length > 0
@@ -188,7 +190,7 @@ export const adminCreateProduct = asyncHandler(async (req, res) => {
   const product = await Product.create({
     name: body.name.trim(),
     slug,
-    sku: String(body.sku).toUpperCase().trim(),
+    sku,
     description: body.description.trim(),
     shortDescription: (body.shortDescription || '').trim(),
     images,
@@ -235,7 +237,7 @@ export const adminCreateProduct = asyncHandler(async (req, res) => {
     summary: `Admin created product "${product.name}" (${product.sku})`,
   });
 
-  res.status(201).json({ success: true, message: 'Product created.', product });
+  res.status(201).json({ success: true, message: `Product created with SKU ${product.sku}.`, product });
 });
 
 export const adminUpdateProduct = asyncHandler(async (req, res) => {
@@ -245,7 +247,6 @@ export const adminUpdateProduct = asyncHandler(async (req, res) => {
   const prevStock = product.stock;
   const fields = [
     'name',
-    'sku',
     'description',
     'shortDescription',
     'category',
@@ -274,11 +275,18 @@ export const adminUpdateProduct = asyncHandler(async (req, res) => {
     if (req.body[field] !== undefined) {
       if (['originalPrice', 'sellingPrice', 'stock', 'lowStockThreshold'].includes(field)) {
         product[field] = Math.max(0, Number(req.body[field]) || 0);
-      } else if (field === 'sku') {
-        product[field] = String(req.body[field]).toUpperCase().trim();
       } else {
         product[field] = req.body[field];
       }
+    }
+  }
+
+  if (req.body.sku !== undefined) {
+    const trimmedSku = String(req.body.sku || '').trim();
+    if (!trimmedSku) {
+      product.sku = product.sku || (await resolveProductSku('', product.category, product._id));
+    } else if (trimmedSku.toUpperCase() !== product.sku) {
+      product.sku = await resolveProductSku(trimmedSku, product.category, product._id);
     }
   }
 
