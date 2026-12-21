@@ -9,8 +9,6 @@ import {
   X,
   MessageCircle,
   LogOut,
-  ShieldCheck,
-  UploadCloud,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
@@ -20,7 +18,7 @@ import { api } from '../services/api.js';
 import { buildWhatsAppLink } from '../utils/format.js';
 
 export function CustomerLayout() {
-  const { user, sessions, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { cart, wishlist } = useCart();
   const { settings, categories } = useStore();
   const { showToast } = useToast();
@@ -110,17 +108,6 @@ export function CustomerLayout() {
               <ShoppingBag size={19} />
               {cart.itemCount > 0 && <span className="badge-count">{cart.itemCount}</span>}
             </Link>
-
-            {sessions?.admin && (
-              <Link to="/admin" className="btn btn-outline btn-sm" title="Switch to active Admin Dashboard">
-                <ShieldCheck size={14} /> Admin
-              </Link>
-            )}
-            {sessions?.uploader && (
-              <Link to="/uploader" className="btn btn-outline btn-sm" title="Switch to active Uploader Portal">
-                <UploadCloud size={14} /> Uploader
-              </Link>
-            )}
 
             {user ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
