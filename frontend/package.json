@@ -12,6 +12,7 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "axios": "^1.22.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

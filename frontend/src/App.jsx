@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { StoreProvider } from './context/StoreContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <Analytics />
       <ToastProvider>
         <StoreProvider>
           <AuthProvider>
